@@ -37,8 +37,8 @@ Page {
 
 	QtObject {
 		id: temperatureData
-		readonly property real minCellTemperature: Global.systemSettings.convertFromCelsius(details.minCellTemperature.value)
-		readonly property real maxCellTemperature: Global.systemSettings.convertFromCelsius(details.maxCellTemperature.value)
+		readonly property real minCellTemperature: Services.settings.convertFromCelsius(details.minCellTemperature.value)
+		readonly property real maxCellTemperature: Services.settings.convertFromCelsius(details.maxCellTemperature.value)
 	}
 
 	GradientListView {
@@ -69,7 +69,7 @@ Page {
 				text: qsTrId("batterydetails_minimum_cell_temperature")
 				model: QuantityObjectModel {
 					QuantityObject { object: details.minTemperatureCellId; decimals: details.minTemperatureCellId.decimals }
-					QuantityObject { object: details.minCellTemperature; unit: Global.systemSettings.temperatureUnit }
+					QuantityObject { object: details.minCellTemperature; unit: Services.settings.temperatureUnit }
 				}
 				preferredVisible: details.allowsMinimumCellTemperature
 			}
@@ -79,7 +79,7 @@ Page {
 				text: qsTrId("batterydetails_maximum_cell_temperature")
 				model: QuantityObjectModel {
 					QuantityObject { object: details.maxTemperatureCellId; decimals: details.maxTemperatureCellId.decimals }
-					QuantityObject { object: details.maxCellTemperature; unit: Global.systemSettings.temperatureUnit }
+					QuantityObject { object: details.maxCellTemperature; unit: Services.settings.temperatureUnit }
 				}
 				preferredVisible: details.allowsMaximumCellTemperature
 			}
@@ -179,7 +179,7 @@ Page {
 				text: "Heating Activation Temperature" // Directly assigning text as no translation ID exists
 				dataItem.uid: root.bindPrefix + "/HeatingStartTemp"  // Directly reading from the required path
 				preferredVisible: dataItem.valid 
-				unit: Global.systemSettings.temperatureUnit
+				unit: Services.settings.temperatureUnit
 			}
 
 			ListQuantity {

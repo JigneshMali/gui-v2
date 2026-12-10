@@ -41,7 +41,7 @@ Page {
     property bool showMbSwitch : (["2S_2B_4C", "2S_2B_8C", "3S_3B_4C", "4S_4B_4C","2S2P_4B_4C", "2S2P_4B_8C", "2S3P_6B_4C",  "3S2P_6B_4C",  "2S3P_6B_8C", "3S2P_6B_4C", "4S2P_8B_4C", "2S4P_8B_4C","2S4P_8B_8C"].indexOf(sfkvirtualbattery.value) !== -1) && (sfkShowBalanceSeries.value === "YES")
 
     function isCelsius() {
-        return Global.systemSettings.temperatureUnit === VenusOS.Units_Temperature_Celsius;
+        return Services.settings.temperatureUnit === VenusOS.Units_Temperature_Celsius;
     }
 
     function convertTemperature(temp) {

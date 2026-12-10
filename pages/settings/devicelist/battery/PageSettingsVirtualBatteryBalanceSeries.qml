@@ -27,7 +27,7 @@ Page {
 		uid: mqttPrefix + "/System/BalanceSeriesBatteriesCheck" }
 
 	function isCelsius() {
-		return Global.systemSettings.temperatureUnit === VenusOS.Units_Temperature_Celsius;
+		return Services.settings.temperatureUnit === VenusOS.Units_Temperature_Celsius;
 	}
 
 	function getDefaultOptions() {

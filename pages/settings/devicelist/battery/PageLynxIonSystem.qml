@@ -19,7 +19,7 @@ Page {
     property bool showMbSwitch : (["2S_2B_4C", "2S_2B_8C", "3S_3B_4C", "4S_4B_4C","2S2P_4B_4C", "2S2P_4B_8C", "2S3P_6B_4C",  "3S2P_6B_4C",  "2S3P_6B_8C", "3S2P_6B_4C", "4S2P_8B_4C", "2S4P_8B_4C","2S4P_8B_8C"].indexOf(sfkvirtualbattery.value) !== -1) && (sfkShowBalanceSeries.value === "YES")
 
 	function isCelsius() {
-		return Global.systemSettings.temperatureUnit === VenusOS.Units_Temperature_Celsius;
+		return Services.settings.temperatureUnit === VenusOS.Units_Temperature_Celsius;
 	}
 
 	function generateOptions() {
@@ -194,25 +194,25 @@ Page {
 				//% "Min/max cell temperature"
 				text: qsTrId("lynxionsystem_min_max_cell_temperature")
 				model: QuantityObjectModel {
-					QuantityObject { object: minCellTemperature;unit: Global.systemSettings.temperatureUnit }
-					QuantityObject { object: maxCellTemperature;unit: Global.systemSettings.temperatureUnit }
+					QuantityObject { object: minCellTemperature;unit: Services.settings.temperatureUnit }
+					QuantityObject { object: maxCellTemperature;unit: Services.settings.temperatureUnit }
 				}
 				preferredVisible: minCellTemperature.valid && maxCellTemperature.valid
 
 				VeQuickItem {
 					id: minCellTemperature
-					// readonly property real convertedValue: root.isCelsius() ? value : Global.systemSettings.convertFromCelsius(value)
+					// readonly property real convertedValue: root.isCelsius() ? value : Services.settings.convertFromCelsius(value)
 					uid: root.bindPrefix + "/System/MinCellTemperature"
 					sourceUnit: Units.unitToVeUnit(VenusOS.Units_Temperature_Celsius)
-					displayUnit: Units.unitToVeUnit(Global.systemSettings.temperatureUnit)
+					displayUnit: Units.unitToVeUnit(Services.settings.temperatureUnit)
 				}
 
 				VeQuickItem {
 					id: maxCellTemperature
-					// readonly property real convertedValue: root.isCelsius() ? value : Global.systemSettings.convertFromCelsius(value)
+					// readonly property real convertedValue: root.isCelsius() ? value : Services.settings.convertFromCelsius(value)
 					uid: root.bindPrefix + "/System/MaxCellTemperature"
 					sourceUnit: Units.unitToVeUnit(VenusOS.Units_Temperature_Celsius)
-					displayUnit: Units.unitToVeUnit(Global.systemSettings.temperatureUnit)
+					displayUnit: Units.unitToVeUnit(Services.settings.temperatureUnit)
 				}
 			}
 

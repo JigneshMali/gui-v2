@@ -226,7 +226,7 @@ DevicePage {
 			text: "BMS Temp"  // Directly assigning text as no translation ID exists
 			dataItem.uid: root.bindPrefix + "/System/MOSTemperature"  // Directly reading from the required path
 			preferredVisible: true  // Control visibility based on your condition
-			unit: Global.systemSettings.temperatureUnit
+			unit: Services.settings.temperatureUnit
 		}
 		
 		ListTemperature {
@@ -234,7 +234,7 @@ DevicePage {
 			text: "Case Temp 1"  // Directly assigning text as no translation ID exists
 			dataItem.uid: root.bindPrefix + "/System/Temperature1"  // Directly reading from the required path
 			preferredVisible: true  // Control visibility based on your condition
-			unit: Global.systemSettings.temperatureUnit
+			unit: Services.settings.temperatureUnit
 		}
 
 		ListTemperature {
@@ -242,7 +242,7 @@ DevicePage {
 			text: "Case Temp 2"  // Directly assigning text as no translation ID exists
 			dataItem.uid: root.bindPrefix + "/System/Temperature2"  // Directly reading from the required path
 			preferredVisible: true  // Control visibility based on your condition
-			unit: Global.systemSettings.temperatureUnit
+			unit: Services.settings.temperatureUnit
 		}
 
 		ListQuantity {
@@ -257,7 +257,7 @@ DevicePage {
 		// 	text: CommonWords.battery_temperature
 		// 	dataItem.uid: root.bindPrefix + "/Dc/0/Temperature"
 		// 	preferredVisible: dataItem.valid
-		// 	unit: Global.systemSettings.temperatureUnit
+		// 	unit: Services.settings.temperatureUnit
 		// }
 
 		// ListTemperature {
