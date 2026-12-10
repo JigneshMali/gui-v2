@@ -63,7 +63,7 @@ Page {
 	}
 
 	function isCelsius() {
-		return Services.settings.temperatureUnit === VenusOS.Units_Temperature_Celsius;
+		return Services.settings.temperatureUnit !== VenusOS.Units_Temperature_Fahrenheit;
 	}
 
 	function sfkSyncLowTempOptions() {

@@ -17,8 +17,8 @@ QtObject {
 			&& _touchEnabled.valid && _touchEnabled.value !== 0
 
 	property int electricalPowerDisplay: VenusOS.ElectricalPowerDisplay_PreferWatts
-	property int temperatureUnit: VenusOS.Units_None
-	property string temperatureUnitSuffix
+	property int temperatureUnit: VenusOS.Units_Temperature_Celsius
+	property string temperatureUnitSuffix: "°C"
 	property int volumeUnit: VenusOS.Units_None
 	property int altitudeUnit: VenusOS.Units_None
 	readonly property StartPageConfiguration startPageConfiguration: StartPageConfiguration {

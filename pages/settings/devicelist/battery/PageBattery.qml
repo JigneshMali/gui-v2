@@ -15,6 +15,8 @@ DevicePage {
 	required property string bindPrefix
 	readonly property bool isFiamm48TL: productId.value === ProductInfo.ProductId_Battery_Fiamm48TL
 	readonly property bool isParallelBms: nrOfBmses.dataItem.valid
+	readonly property int temperatureDisplayUnit: Services.settings.temperatureUnit === VenusOS.Units_Temperature_Fahrenheit
+			? VenusOS.Units_Temperature_Fahrenheit : VenusOS.Units_Temperature_Celsius
 
 	property VeQuickItem isH2DeviceBool: VeQuickItem{
 		id: isH2DeviceBool
@@ -207,12 +209,13 @@ DevicePage {
 			preferredVisible: root.isParallelBms
 		}
 		
-		ListText {
+		ListQuantity {
 				// SFK component
 				id: currentavg5min
 				text: "Current (Last 5 minutes avg.)"  // Directly assigning text as no translation ID exists
 				dataItem.uid: root.bindPrefix + "/CurrentAvg"  // Directly reading from the required path
 				preferredVisible: !nrOfBatteries.valid && sfkFlag.value === 1 &&  sfkvbFlag.value === 0
+				unit: VenusOS.Units_Amp
 		}
 		
 		ListQuantity {
@@ -226,7 +229,8 @@ DevicePage {
 			text: "BMS Temp"  // Directly assigning text as no translation ID exists
 			dataItem.uid: root.bindPrefix + "/System/MOSTemperature"  // Directly reading from the required path
 			preferredVisible: true  // Control visibility based on your condition
-			unit: Services.settings.temperatureUnit
+			unit: root.temperatureDisplayUnit
+			dataItem.displayUnit: Units.unitToVeUnit(root.temperatureDisplayUnit)
 		}
 		
 		ListTemperature {
@@ -234,7 +238,8 @@ DevicePage {
 			text: "Case Temp 1"  // Directly assigning text as no translation ID exists
 			dataItem.uid: root.bindPrefix + "/System/Temperature1"  // Directly reading from the required path
 			preferredVisible: true  // Control visibility based on your condition
-			unit: Services.settings.temperatureUnit
+			unit: root.temperatureDisplayUnit
+			dataItem.displayUnit: Units.unitToVeUnit(root.temperatureDisplayUnit)
 		}
 
 		ListTemperature {
@@ -242,7 +247,8 @@ DevicePage {
 			text: "Case Temp 2"  // Directly assigning text as no translation ID exists
 			dataItem.uid: root.bindPrefix + "/System/Temperature2"  // Directly reading from the required path
 			preferredVisible: true  // Control visibility based on your condition
-			unit: Services.settings.temperatureUnit
+			unit: root.temperatureDisplayUnit
+			dataItem.displayUnit: Units.unitToVeUnit(root.temperatureDisplayUnit)
 		}
 
 		ListQuantity {

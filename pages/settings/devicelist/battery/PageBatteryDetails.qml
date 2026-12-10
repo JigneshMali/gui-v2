@@ -11,6 +11,8 @@ Page {
 
 	property string bindPrefix
 	property BatteryDetails details
+	readonly property int temperatureDisplayUnit: Services.settings.temperatureUnit === VenusOS.Units_Temperature_Fahrenheit
+			? VenusOS.Units_Temperature_Fahrenheit : VenusOS.Units_Temperature_Celsius
 	property VeQuickItem sfkFlag: VeQuickItem{
 		id: sfkFlag
 		uid: root.bindPrefix +  "/SFKbatteryflag"
@@ -33,12 +35,6 @@ Page {
 	property VeQuickItem heatSynchronizeActiveValue: VeQuickItem {
 		id: heatSynchronizeActiveValue
 		uid: mqttPrefix + "/Info/HeatSynchronizeActive"
-	}
-
-	QtObject {
-		id: temperatureData
-		readonly property real minCellTemperature: Services.settings.convertFromCelsius(details.minCellTemperature.value)
-		readonly property real maxCellTemperature: Services.settings.convertFromCelsius(details.maxCellTemperature.value)
 	}
 
 	GradientListView {
@@ -69,7 +65,7 @@ Page {
 				text: qsTrId("batterydetails_minimum_cell_temperature")
 				model: QuantityObjectModel {
 					QuantityObject { object: details.minTemperatureCellId; decimals: details.minTemperatureCellId.decimals }
-					QuantityObject { object: details.minCellTemperature; unit: Services.settings.temperatureUnit }
+					QuantityObject { object: details.minCellTemperature; unit: root.temperatureDisplayUnit }
 				}
 				preferredVisible: details.allowsMinimumCellTemperature
 			}
@@ -79,7 +75,7 @@ Page {
 				text: qsTrId("batterydetails_maximum_cell_temperature")
 				model: QuantityObjectModel {
 					QuantityObject { object: details.maxTemperatureCellId; decimals: details.maxTemperatureCellId.decimals }
-					QuantityObject { object: details.maxCellTemperature; unit: Services.settings.temperatureUnit }
+					QuantityObject { object: details.maxCellTemperature; unit: root.temperatureDisplayUnit }
 				}
 				preferredVisible: details.allowsMaximumCellTemperature
 			}
@@ -179,7 +175,8 @@ Page {
 				text: "Heating Activation Temperature" // Directly assigning text as no translation ID exists
 				dataItem.uid: root.bindPrefix + "/HeatingStartTemp"  // Directly reading from the required path
 				preferredVisible: dataItem.valid 
-				unit: Services.settings.temperatureUnit
+				unit: root.temperatureDisplayUnit
+				dataItem.displayUnit: Units.unitToVeUnit(root.temperatureDisplayUnit)
 			}
 
 			ListQuantity {

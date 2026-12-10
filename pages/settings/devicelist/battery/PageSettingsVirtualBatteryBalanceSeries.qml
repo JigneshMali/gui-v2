@@ -27,7 +27,7 @@ Page {
 		uid: mqttPrefix + "/System/BalanceSeriesBatteriesCheck" }
 
 	function isCelsius() {
-		return Services.settings.temperatureUnit === VenusOS.Units_Temperature_Celsius;
+		return Services.settings.temperatureUnit !== VenusOS.Units_Temperature_Fahrenheit;
 	}
 
 	function getDefaultOptions() {
@@ -87,11 +87,12 @@ Page {
 				optionModel: getDefaultOptions()		 
 			}
 
-			ListText {
+			ListQuantity {
 				//% "Capacity"
 				text: "Balance Voltage Limit"
 				dataItem.uid: mqttPrefix + "/Info/FloatCellVoltage"
 				preferredVisible: dataItem.valid
+				unit: VenusOS.Units_Volt_DC
 			}
 
 			ListRadioButtonGroup {

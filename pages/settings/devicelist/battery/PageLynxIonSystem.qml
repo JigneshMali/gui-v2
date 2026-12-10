@@ -10,6 +10,8 @@ Page {
 	id: root
 	property BatteryDetails details
 	property string bindPrefix
+	readonly property int temperatureDisplayUnit: Services.settings.temperatureUnit === VenusOS.Units_Temperature_Fahrenheit
+			? VenusOS.Units_Temperature_Fahrenheit : VenusOS.Units_Temperature_Celsius
 	property VeQuickItem nrOfBatteries: VeQuickItem {uid: root.bindPrefix + "/System/NrOfBatteries"}
 	property VeQuickItem nrOfCellsPerBattery: VeQuickItem {uid: root.bindPrefix +  "/System/NrOfCellsPerBattery"}
 	property VeQuickItem sfkvirtualbattery: VeQuickItem {uid: root.bindPrefix +  "/System/SFKVirtualSetup"}
@@ -19,7 +21,7 @@ Page {
     property bool showMbSwitch : (["2S_2B_4C", "2S_2B_8C", "3S_3B_4C", "4S_4B_4C","2S2P_4B_4C", "2S2P_4B_8C", "2S3P_6B_4C",  "3S2P_6B_4C",  "2S3P_6B_8C", "3S2P_6B_4C", "4S2P_8B_4C", "2S4P_8B_4C","2S4P_8B_8C"].indexOf(sfkvirtualbattery.value) !== -1) && (sfkShowBalanceSeries.value === "YES")
 
 	function isCelsius() {
-		return Services.settings.temperatureUnit === VenusOS.Units_Temperature_Celsius;
+		return root.temperatureDisplayUnit === VenusOS.Units_Temperature_Celsius;
 	}
 
 	function generateOptions() {
@@ -146,11 +148,12 @@ Page {
 			// 	}
 			// }
 
-			ListText {
+			ListQuantity {
 				//% "Capacity"
 				text: qsTrId("lynxionsystem_capacity")
 				dataItem.uid: root.bindPrefix + "/Capacity"
 				preferredVisible: dataItem.valid
+				unit: VenusOS.Units_AmpHour
 			}
 
 			ListText {
@@ -194,8 +197,8 @@ Page {
 				//% "Min/max cell temperature"
 				text: qsTrId("lynxionsystem_min_max_cell_temperature")
 				model: QuantityObjectModel {
-					QuantityObject { object: minCellTemperature;unit: Services.settings.temperatureUnit }
-					QuantityObject { object: maxCellTemperature;unit: Services.settings.temperatureUnit }
+					QuantityObject { object: minCellTemperature; unit: root.temperatureDisplayUnit }
+					QuantityObject { object: maxCellTemperature; unit: root.temperatureDisplayUnit }
 				}
 				preferredVisible: minCellTemperature.valid && maxCellTemperature.valid
 
@@ -204,7 +207,7 @@ Page {
 					// readonly property real convertedValue: root.isCelsius() ? value : Services.settings.convertFromCelsius(value)
 					uid: root.bindPrefix + "/System/MinCellTemperature"
 					sourceUnit: Units.unitToVeUnit(VenusOS.Units_Temperature_Celsius)
-					displayUnit: Units.unitToVeUnit(Services.settings.temperatureUnit)
+					displayUnit: Units.unitToVeUnit(root.temperatureDisplayUnit)
 				}
 
 				VeQuickItem {
@@ -212,7 +215,7 @@ Page {
 					// readonly property real convertedValue: root.isCelsius() ? value : Services.settings.convertFromCelsius(value)
 					uid: root.bindPrefix + "/System/MaxCellTemperature"
 					sourceUnit: Units.unitToVeUnit(VenusOS.Units_Temperature_Celsius)
-					displayUnit: Units.unitToVeUnit(Services.settings.temperatureUnit)
+					displayUnit: Units.unitToVeUnit(root.temperatureDisplayUnit)
 				}
 			}
 

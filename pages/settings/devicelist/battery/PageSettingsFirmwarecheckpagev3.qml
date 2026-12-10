@@ -35,7 +35,7 @@ Page {
 
 	property VeQuickItem  installedVenusOSversion: VeQuickItem { 
 		id: installedVenusOSversion  
-	    uid: Global.venusPlatform.serviceUid + "/Firmware/Installed/Version"}
+	    uid: Services.platform.serviceUid + "/Firmware/Installed/Version"}
     property VeQuickItem  sfkV1FirmwareDownloadCompleted: VeQuickItem { 
 		id: sfkV1FirmwareDownloadCompleted   
 		uid: "mqtt/sfksettings/0/System/SFKV1FirmwareDownloadCompleted" }
@@ -188,7 +188,7 @@ Page {
 				id: remotePort
 				text: CommonWords.firmware_version
 				secondaryText: FirmwareVersion.versionText(dataItem.value, "venus")
-				dataItem.uid: Global.venusPlatform.serviceUid + "/Firmware/Installed/Version"
+				dataItem.uid: Services.platform.serviceUid + "/Firmware/Installed/Version"
 			}
 
 			ListText {
@@ -255,7 +255,7 @@ Page {
 						dialogDoneOptions: VenusOS.ModalDialog_DoneOptions_OkAndCancel
 						onClosed: {
 							if (result === T.Dialog.Accepted) {
-								Global.venusPlatform.reboot()
+								Services.platform.reboot()
 								Qt.callLater(Global.dialogLayer.open, rebootingDialogComponent)
 							}
 						}
