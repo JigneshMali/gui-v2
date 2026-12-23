@@ -12,247 +12,340 @@ Page {
 	required property string bindPrefix
 	required property BatteryHistory history
 
+	property VeQuickItem isH2DeviceBool: VeQuickItem{
+		id: isH2DeviceBool
+		uid: root.bindPrefix +  "/H2DeviceBool"
+	}
+	
+	property VeQuickItem historyTabRefresh: VeQuickItem{
+		id: historyTabRefresh
+		uid: root.bindPrefix +  "/HistoryTabRefresh"
+	}
+	property VeQuickItem fullychargedDate: VeQuickItem{
+		uid: root.bindPrefix +  "/H2Device/H2Log_FullyChargedDate"
+	}
+
 	GradientListView {
-		model: ListItemComponentModel {
-			ListItemComponent {
+		model: VisibleItemModel {
+
+			ListButton {
+				text: qsTr("Read Logs")
+				secondaryText: historyTabRefresh.value === 1
+					? qsTr("Reading logs...")
+					: qsTr("Refresh")
+				preferredVisible: true
+				onClicked: {
+					historyTabRefresh.setValue(1)
+				}
+			}
+
+
+			ListText {
+				text: "Pack overvoltage error" // Directly assigning text as no translation ID exists
+				dataItem.uid: root.bindPrefix + "/POVP_Err_Count"  // Directly reading from the required path
+				preferredVisible: dataItem.valid
+			}
+
+			ListText {
+				text: "Pack undervoltage error" // Directly assigning text as no translation ID exists
+				dataItem.uid: root.bindPrefix + "/PUVP_Err_Count"  // Directly reading from the required path
+				preferredVisible: dataItem.valid
+			}
+
+			ListText {
+				text: "Charging low temp error" // Directly assigning text as no translation ID exists
+				dataItem.uid: root.bindPrefix + "/CHGUT_Err_Count"  // Directly reading from the required path
+				preferredVisible: dataItem.valid
+			}
+
+			ListText {
+				text: "Charging over temp error" // Directly assigning text as no translation ID exists
+				dataItem.uid: root.bindPrefix + "/CHGOT_Err_Count"  // Directly reading from the required path
+				preferredVisible: dataItem.valid
+			}
+			
+			ListText {
+				text: "Charging overcurrent error" // Directly assigning text as no translation ID exists
+				dataItem.uid: root.bindPrefix + "/CHGOC_Err_Count"  // Directly reading from the required path
+				preferredVisible: dataItem.valid
+			}
+
+			ListText {
+				text: "Discharging low temp error" // Directly assigning text as no translation ID exists
+				dataItem.uid: root.bindPrefix + "/DSGUT_Err_Count"  // Directly reading from the required path
+				preferredVisible: dataItem.valid
+			}
+			
+			ListText {
+				text: "Discharging over temp error" // Directly assigning text as no translation ID exists
+				dataItem.uid: root.bindPrefix + "/DSGOT_Err_Count"  // Directly reading from the required path
+				preferredVisible: dataItem.valid
+			}
+
+			ListText {
+				text: "Discharging overcurrent error" // Directly assigning text as no translation ID exists
+				dataItem.uid: root.bindPrefix + "/DSGOC_Err_Count"  // Directly reading from the required path
+				preferredVisible: dataItem.valid
+			}
+
+			ListText {
+				text: "Cell overvoltage error" // Directly assigning text as no translation ID exists
+				dataItem.uid: root.bindPrefix + "/COVP_Err_Count"  // Directly reading from the required path
+				preferredVisible: dataItem.valid
+			}
+
+			ListText {
+				text: "Cell undervoltage error" // Directly assigning text as no translation ID exists
+				dataItem.uid: root.bindPrefix + "/CUVP_Err_Count"  // Directly reading from the required path
+				preferredVisible: dataItem.valid
+			}
+			
+			ListText {
+				text: "Short circuit error" // Directly assigning text as no translation ID exists
+				dataItem.uid: root.bindPrefix + "/SC_Err_Count"  // Directly reading from the required path
+				preferredVisible: dataItem.valid
+			}
+			
+			ListQuantity {
+				//% "Deepest discharge"
+				text: qsTrId("batteryalarms_deepest_discharge")
 				preferredVisible: root.history.allowsDeepestDischarge
-
-				ListQuantity {
-					//% "Deepest discharge"
-					text: qsTrId("batteryalarms_deepest_discharge")
-					unit: VenusOS.Units_AmpHour
-					value: root.history.deepestDischarge.value
-				}
+				unit: VenusOS.Units_AmpHour
+				value: preferredVisible ? root.history.deepestDischarge.value : NaN
 			}
 
-			ListItemComponent {
+			ListQuantity {
+				//% "Last discharge"
+				text: qsTrId("batteryhistory_last_discharge")
 				preferredVisible: root.history.allowsLastDischarge
-
-				ListQuantity {
-					//% "Last discharge"
-					text: qsTrId("batteryhistory_last_discharge")
-					unit: VenusOS.Units_AmpHour
-					value: root.history.lastDischarge.value
-				}
+				unit: VenusOS.Units_AmpHour
+				value: preferredVisible ? root.history.lastDischarge.value : NaN
 			}
 
-			ListItemComponent {
+			ListQuantity {
+				//% "Average discharge"
+				text: qsTrId("batteryhistory_average_discharge")
 				preferredVisible: root.history.allowsAverageDischarge
-
-				ListQuantity {
-					//% "Average discharge"
-					text: qsTrId("batteryhistory_average_discharge")
-					unit: VenusOS.Units_AmpHour
-					value: root.history.averageDischarge.value
-				}
+				unit: VenusOS.Units_AmpHour
+				value: preferredVisible ? root.history.averageDischarge.value : NaN
 			}
 
-			ListItemComponent {
+			ListText {
+				//% "Total charge cycles"
+				text: qsTrId("batteryhistory_total_charge_cycles")
 				preferredVisible: root.history.allowsChargeCycles
-
-				ListText {
-					//% "Total charge cycles"
-					text: qsTrId("batteryhistory_total_charge_cycles")
-					secondaryText: root.history.chargeCycles.value
-				}
+				secondaryText: preferredVisible ? root.history.chargeCycles.value : ""
 			}
 
-			ListItemComponent {
+			ListText {
+				//% "Number of full discharges"
+				text: qsTrId("batteryhistory_number_of_full_discharges")
 				preferredVisible: root.history.allowsFullDischarges
-
-				ListText {
-					//% "Number of full discharges"
-					text: qsTrId("batteryhistory_number_of_full_discharges")
-					secondaryText: root.history.fullDischarges.value
-				}
+				secondaryText: preferredVisible ? root.history.fullDischarges.value : ""
 			}
 
-			ListItemComponent {
+			ListQuantity {
+				//% "Cumulative Ah drawn"
+				text: qsTrId("batteryhistory_cumulative_ah_drawn")
 				preferredVisible: root.history.allowsTotalAhDrawn
-
-				ListQuantity {
-					//% "Cumulative Ah drawn"
-					text: qsTrId("batteryhistory_cumulative_ah_drawn")
-					unit: VenusOS.Units_AmpHour
-					value: root.history.totalAhDrawn.value
-				}
+				unit: VenusOS.Units_AmpHour
+				value: preferredVisible ? root.history.totalAhDrawn.value : NaN
 			}
 
-			ListItemComponent {
+			ListQuantity {
+				text: CommonWords.minimum_voltage
 				preferredVisible: root.history.allowsMinimumVoltage
-
-				ListQuantity {
-					text: CommonWords.minimum_voltage
-					unit: VenusOS.Units_Volt_DC
-					value: root.history.minimumVoltage.value
-				}
+				unit: VenusOS.Units_Volt_DC
+				value: preferredVisible ? root.history.minimumVoltage.value : NaN
 			}
 
-			ListItemComponent {
+			ListQuantity {
+				text: CommonWords.maximum_voltage
 				preferredVisible: root.history.allowsMaximumVoltage
-
-				ListQuantity {
-					text: CommonWords.maximum_voltage
-					unit: VenusOS.Units_Volt_DC
-					value: root.history.maximumVoltage.value
-				}
+				unit: VenusOS.Units_Volt_DC
+				value: preferredVisible ? root.history.maximumVoltage.value : NaN
 			}
 
-			ListItemComponent {
+			ListQuantity {
+				//% "Minimum cell voltage"
+				text: qsTrId("batteryhistory_minimum_cell_voltage")
 				preferredVisible: root.history.allowsMinimumCellVoltage
-
-				ListQuantity {
-					//% "Minimum cell voltage"
-					text: qsTrId("batteryhistory_minimum_cell_voltage")
-					unit: VenusOS.Units_Volt_DC
-					value: root.history.minimumCellVoltage.value
-					decimals: 3
-				}
+				unit: VenusOS.Units_Volt_DC
+				value: preferredVisible ? root.history.minimumCellVoltage.value : NaN
+				decimals: 3
 			}
 
-			ListItemComponent {
+			ListQuantity {
+				//% "Maximum cell voltage"
+				text: qsTrId("batteryhistory_maximum_cell_voltage")
 				preferredVisible: root.history.allowsMaximumCellVoltage
-
-				ListQuantity {
-					//% "Maximum cell voltage"
-					text: qsTrId("batteryhistory_maximum_cell_voltage")
-					unit: VenusOS.Units_Volt_DC
-					value: root.history.maximumCellVoltage.value
-					decimals: 3
-				}
+				unit: VenusOS.Units_Volt_DC
+				value: preferredVisible ? root.history.maximumCellVoltage.value : NaN
+				decimals: 3
 			}
 
-			ListItemComponent {
+			ListText {
+				//% "Time since last full charge"
+				text: qsTrId("batteryhistory_time_since_last_full_charge")
 				preferredVisible: root.history.allowsTimeSinceLastFullCharge
-
-				ListText {
-					//% "Time since last full charge"
-					text: qsTrId("batteryhistory_time_since_last_full_charge")
-					secondaryText: Utils.secondsToString(root.history.timeSinceLastFullCharge.value)
-				}
+				secondaryText: preferredVisible ? Utils.secondsToString(root.history.timeSinceLastFullCharge.value) : ""
 			}
 
-			ListItemComponent {
+			ListText {
+				//% "Synchronisation count"
+				text: qsTrId("batteryhistory_synchronisation_count")
 				preferredVisible: root.history.allowsAutomaticSyncs
-
-				ListText {
-					//% "Synchronisation count"
-					text: qsTrId("batteryhistory_synchronisation_count")
-					secondaryText: root.history.automaticSyncs.value
-				}
+				secondaryText: preferredVisible ? root.history.automaticSyncs.value : ""
 			}
 
-			ListItemComponent {
+			ListText {
+				text: CommonWords.low_voltage_alarms
 				preferredVisible: root.history.allowsLowVoltageAlarms
-
-				ListText {
-					text: CommonWords.low_voltage_alarms
-					secondaryText: root.history.lowVoltageAlarms.value
-				}
+				secondaryText: preferredVisible ? root.history.lowVoltageAlarms.value : ""
 			}
 
-			ListItemComponent {
+			ListText {
+				text: CommonWords.high_voltage_alarms
 				preferredVisible: root.history.allowsHighVoltageAlarms
-
-				ListText {
-					text: CommonWords.high_voltage_alarms
-					secondaryText: root.history.highVoltageAlarms.value
-				}
+				secondaryText: preferredVisible ? root.history.highVoltageAlarms.value : ""
 			}
 
-			ListItemComponent {
+			ListText {
+				//% "Low starter battery voltage alarms"
+				text: qsTrId("batteryhistory_low_starter_bat_voltage_alarms")
 				preferredVisible: root.history.allowsLowStarterVoltageAlarms
-
-				ListText {
-					//% "Low starter battery voltage alarms"
-					text: qsTrId("batteryhistory_low_starter_bat_voltage_alarms")
-					secondaryText: root.history.lowStarterVoltageAlarms.value
-				}
+				secondaryText: preferredVisible ? root.history.lowStarterVoltageAlarms.value : ""
 			}
 
-			ListItemComponent {
+			ListText {
+				//% "High starter battery voltage alarms"
+				text: qsTrId("batteryhistory_high_starter_bat_voltage_alarms")
 				preferredVisible: root.history.allowsHighStarterVoltageAlarms
-
-				ListText {
-					//% "High starter battery voltage alarms"
-					text: qsTrId("batteryhistory_high_starter_bat_voltage_alarms")
-					secondaryText: root.history.highStarterVoltageAlarms.value
-				}
+				secondaryText: preferredVisible ? root.history.highStarterVoltageAlarms.value : ""
 			}
 
-			ListItemComponent {
+			ListQuantity {
+				//% "Minimum starter battery voltage"
+				text: qsTrId("batteryhistory_minimum_starter_bat_voltage")
 				preferredVisible: root.history.allowsMinimumStarterVoltage
-
-				ListQuantity {
-					//% "Minimum starter battery voltage"
-					text: qsTrId("batteryhistory_minimum_starter_bat_voltage")
-					value: root.history.minimumStarterVoltage.value
-					unit: VenusOS.Units_Volt_DC
-				}
+				value: preferredVisible ? root.history.minimumStarterVoltage.value : NaN
+				unit: VenusOS.Units_Volt_DC
 			}
 
-			ListItemComponent {
+			ListQuantity {
+				//% "Maximum starter battery voltage"
+				text: qsTrId("batteryhistory_maximum_starter_bat_voltage")
 				preferredVisible: root.history.allowsMaximumStarterVoltage
-
-				ListQuantity {
-					//% "Maximum starter battery voltage"
-					text: qsTrId("batteryhistory_maximum_starter_bat_voltage")
-					value: root.history.maximumStarterVoltage.value
-					unit: VenusOS.Units_Volt_DC
-				}
+				value: preferredVisible ? root.history.maximumStarterVoltage.value : NaN
+				unit: VenusOS.Units_Volt_DC
 			}
 
-			ListItemComponent {
+			ListTemperature {
+				text: CommonWords.minimum_temperature
 				preferredVisible: root.history.allowsMinimumTemperature
-
-				ListQuantity {
-					text: CommonWords.minimum_temperature
-					value: root.history.minimumTemperature.value
-					unit: Services.settings.temperatureUnit
-				}
+				value: preferredVisible ? root.history.minimumTemperature.value : NaN
 			}
 
-			ListItemComponent {
+			ListTemperature {
+				text: CommonWords.maximum_temperature
 				preferredVisible: root.history.allowsMaximumTemperature
-
-				ListQuantity {
-					text: CommonWords.maximum_temperature
-					value: root.history.maximumTemperature.value
-					unit: Services.settings.temperatureUnit
-				}
+				value: preferredVisible ? root.history.maximumTemperature.value : NaN
 			}
 
-			ListItemComponent {
+			ListQuantity {
+				//% "Discharged energy"
+				text: qsTrId("batteryhistory_discharged_energy")
 				preferredVisible: root.history.allowsDischargedEnergy
-
-				ListQuantity {
-					//% "Discharged energy"
-					text: qsTrId("batteryhistory_discharged_energy")
-					unit: VenusOS.Units_Energy_KiloWattHour
-					value: root.history.dischargedEnergy.value
-				}
+				unit: VenusOS.Units_Energy_KiloWattHour
+				value: preferredVisible ? root.history.dischargedEnergy.value : NaN
 			}
 
-			ListItemComponent {
+			ListQuantity {
+				//% "Charged energy"
+				text: qsTrId("batteryhistory_charged_energy")
 				preferredVisible: root.history.allowsChargedEnergy
-
-				ListQuantity {
-					//% "Charged energy"
-					text: qsTrId("batteryhistory_charged_energy")
-					unit: VenusOS.Units_Energy_KiloWattHour
-					value: root.history.chargedEnergy.value
-				}
+				unit: VenusOS.Units_Energy_KiloWattHour
+				value: preferredVisible ? root.history.chargedEnergy.value : NaN
 			}
 
-			ListItemComponent {
-				preferredVisible: !clearHistory.effectiveVisible
-
-				ListInfoLabel {
-					text: CommonWords.reset_history_on_the_monitor_itself
-				}
+			ListText {
+				text: "High Temp(hrs)"
+				dataItem.uid: root.bindPrefix + "/H2Device/H2Log_HighTemp"
+				preferredVisible: dataItem.valid
 			}
 
-			ListItemClearHistoryComponent {
+			ListText {
+				text: "Critically High Temp(hrs)"
+				dataItem.uid: root.bindPrefix + "/H2Device/H2Log_CHighTemp"
+				preferredVisible: dataItem.valid
+			}
+
+			ListText {
+				text: "Low Temp(hrs)"
+				dataItem.uid: root.bindPrefix + "/H2Device/H2Log_LowTemp"
+				preferredVisible: dataItem.valid
+			}
+
+			ListText {
+				text: "Critically Low Temp(hrs)"
+				dataItem.uid: root.bindPrefix + "/H2Device/H2Log_CLowTemp"
+				preferredVisible: dataItem.valid
+			}
+
+			ListText {
+				text: "High SOC(hrs)"
+				dataItem.uid: root.bindPrefix + "/H2Device/H2Log_HighSoc"
+				preferredVisible: dataItem.valid
+			}
+
+			ListText {
+				text: "Low SOC(hrs)"
+				dataItem.uid: root.bindPrefix + "/H2Device/H2Log_LowSoc"
+				preferredVisible: dataItem.valid
+			}
+
+			ListText {
+				text: "Critically Low SOC(hrs)"
+				dataItem.uid: root.bindPrefix + "/H2Device/H2Log_CLowSoc"
+				preferredVisible: dataItem.valid
+			}
+
+			ListText {
+				text: "AMP Boost"
+				dataItem.uid: root.bindPrefix + "/H2Device/H2Log_AMPboost"
+				preferredVisible: dataItem.valid
+			}
+
+			ListText {
+				text: "Days Since Full Charge"
+				dataItem.uid: root.bindPrefix + "/H2Device/H2Log_DaysinceFullCharge"
+				preferredVisible: dataItem.valid
+			}
+			
+			ListText {
+                text: "Fully Charged Date"
+                secondaryText: fullychargedDate.value
+                preferredVisible: isH2DeviceBool.value === 1
+            }
+
+			ListText {
+				text: "Voltage Below Critical Threshold "
+				dataItem.uid: root.bindPrefix + "/H2Device/H2Log_VBCTMinutes"
+				preferredVisible: dataItem.valid
+			}
+			
+			ListText {
+				text: "Critical Low Voltage Shutdown Count"
+				dataItem.uid: root.bindPrefix + "/H2Device/H2Log_CriticalShutdownCount"
+				preferredVisible: dataItem.valid
+			}
+
+			ListInfoLabel {
+				text: CommonWords.reset_history_on_the_monitor_itself
+				visible: !clearHistory.visible
+			}
+
+			ListClearHistoryButton {
 				id: clearHistory
 				bindPrefix: root.bindPrefix
 			}
