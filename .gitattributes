@@ -1,4 +1,9 @@
+# Enforce LF for all text files
+* text=auto eol=lf
+
+# Explicitly enforce LF for critical files
 .env    text eol=lf
 *.qml   text eol=lf
 *.sh    text eol=lf
-*       text=auto
+*.py    text eol=lf
+*.cmake text eol=lf

@@ -4,12 +4,14 @@
 */
 
 import QtQuick
+import QtQuick.Templates as T
 import Victron.VenusOS
 
 Page {
 	id: root
 
 	readonly property bool _updateAvailable: !!Global.firmwareUpdate.onlineAvailableVersion && !Global.firmwareUpdate.checkingForUpdate
+
 	// The chosen beta feed is an option even when the beta feed list does not include it, so that its
 	// id is shown instead of "Unknown".
 	readonly property var _betaFeedOptions: !betaFeedItem.valid || Global.firmwareUpdate.betaFeedOptions.some(option => option.value === betaFeedItem.value)
@@ -22,6 +24,81 @@ Page {
 	// because a second check does not run at the same time.
 	property VeQuickItem _pickedItem
 	property var _pickedValue
+
+	readonly property string sfkServiceUid: BackendConnection.serviceUidForType("sfksettings")
+	readonly property bool sfkCompatibilityReady: sfkCompatibilityCheck.valid && sfkCompatibilityResult.valid
+	property bool sfkCheckingCompatibility: false
+	property string sfkCompatibilityRequestId
+	property string sfkTargetVersion
+
+	function checkSfkCompatibility() {
+		if (sfkCheckingCompatibility) {
+			return
+		}
+
+		// Keep the normal Venus update flow when the SFK service is not installed.
+		if (!sfkFirmwareVersion.valid) {
+			Global.firmwareUpdate.installUpdate(VenusOS.Firmware_UpdateType_Online)
+			return
+		}
+
+		if (!sfkCompatibilityReady) {
+			Global.dialogLayer.open(sfkCompatibilityErrorDialogComponent)
+			return
+		}
+
+		sfkTargetVersion = Global.firmwareUpdate.onlineAvailableVersion
+		sfkCompatibilityRequestId = Date.now().toString() + "-" + Math.random().toString()
+		sfkCheckingCompatibility = true
+		sfkCompatibilityTimeout.restart()
+
+		sfkCompatibilityCheck.setValue(JSON.stringify({
+			requestId: sfkCompatibilityRequestId,
+			version: sfkTargetVersion
+		}))
+	}
+
+	function handleSfkCompatibilityResult() {
+		if (!sfkCheckingCompatibility || !sfkCompatibilityResult.valid) {
+			return
+		}
+
+		var response
+		try {
+			response = JSON.parse(sfkCompatibilityResult.value)
+		} catch (error) {
+			return
+		}
+
+		// Ignore old results and responses belonging to another request or target version.
+		if (!response || response.requestId !== sfkCompatibilityRequestId || response.version !== sfkTargetVersion) {
+			return
+		}
+
+		var compatible = false
+		var checkFailed = false
+
+		if (response.status === "compatible") {
+			compatible = true
+		} else if (response.status === "unavailable") {
+			compatible = false
+		} else {
+			checkFailed = true
+		}
+
+		sfkCompatibilityTimeout.stop()
+		sfkCheckingCompatibility = false
+
+		if (checkFailed || !sfkCompatibilityReady || !sfkFirmwareVersion.valid
+				|| sfkTargetVersion !== Global.firmwareUpdate.onlineAvailableVersion) {
+			Global.dialogLayer.open(sfkCompatibilityErrorDialogComponent)
+		} else {
+			Global.dialogLayer.open(sfkCompatibilityDialogComponent, {
+				compatible: compatible,
+				version: sfkTargetVersion
+			})
+		}
+	}
 
 	function _checkWhenSet(item, value) {
 		_pickedItem = item
@@ -36,6 +113,13 @@ Page {
 		}
 	}
 
+	onIsCurrentPageChanged: {
+		if (!isCurrentPage) {
+			sfkCheckingCompatibility = false
+			sfkCompatibilityTimeout.stop()
+		}
+	}
+
 	Connections {
 		target: Global.firmwareUpdate
 
@@ -43,6 +127,22 @@ Page {
 		function onBusyChanged() {
 			Qt.callLater(root._startPendingCheck)
 		}
+	}
+
+	VeQuickItem {
+		id: sfkFirmwareVersion
+		uid: root.sfkServiceUid + "/FirmwareVersion"
+	}
+
+	VeQuickItem {
+		id: sfkCompatibilityCheck
+		uid: root.sfkServiceUid + "/System/SFKVenusCompatibilityCheck"
+	}
+
+	VeQuickItem {
+		id: sfkCompatibilityResult
+		uid: root.sfkServiceUid + "/System/SFKVenusCompatibilityResult"
+		onValueChanged: root.handleSfkCompatibilityResult()
 	}
 
 	VeQuickItem {
@@ -60,6 +160,54 @@ Page {
 		id: betaFeedItem
 		uid: Services.settings.serviceUid + "/Settings/System/BetaFeed"
 		onValueChanged: root._startPendingCheck()
+	}
+
+	Timer {
+		id: sfkCompatibilityTimeout
+		interval: 30000
+		onTriggered: {
+			root.sfkCheckingCompatibility = false
+			Global.dialogLayer.open(sfkCompatibilityErrorDialogComponent)
+		}
+	}
+
+	Component {
+		id: sfkCompatibilityDialogComponent
+
+		ModalWarningDialog {
+			property bool compatible: false
+			property string version
+
+			title: qsTr("SFK driver compatibility")
+			icon.source: "qrc:/images/sfk_logo_fw.png"
+			icon.color: "transparent"
+			description: compatible
+					? qsTr("A compatible SFK driver is available for Venus OS %1. You can proceed with the Venus OS update.").arg(version)
+					: qsTr("No compatible SFK driver is available for Venus OS %1. Please check again when new SFK releases are available.").arg(version)
+			dialogDoneOptions: compatible ? VenusOS.ModalDialog_DoneOptions_OkAndCancel : VenusOS.ModalDialog_DoneOptions_OkOnly
+			acceptText: compatible ? qsTr("Proceed") : CommonWords.ok
+			canAccept: !compatible || (root._updateAvailable && !Global.firmwareUpdate.busy
+					&& version === Global.firmwareUpdate.onlineAvailableVersion
+					&& sfkFirmwareVersion.valid && root.sfkCompatibilityReady)
+
+			onClosed: {
+				if (result === T.Dialog.Accepted && compatible && canAccept) {
+					Global.firmwareUpdate.installUpdate(VenusOS.Firmware_UpdateType_Online)
+				}
+			}
+		}
+	}
+
+	Component {
+		id: sfkCompatibilityErrorDialogComponent
+
+		ModalWarningDialog {
+			title: qsTr("Unable to check SFK driver compatibility")
+			icon.source: "qrc:/images/sfk_logo_fw.png"
+			icon.color: "transparent"
+			description: qsTr("The compatibility check could not be completed. Check your connection and SFK service, then try again.")
+			dialogDoneOptions: VenusOS.ModalDialog_DoneOptions_OkOnly
+		}
 	}
 
 	GradientListView {
@@ -156,7 +304,9 @@ Page {
 					//% "Update available"
 					text: qsTrId("settings_firmware_update_available")
 					secondaryText: {
-						if (Global.firmwareUpdate.state === FirmwareUpdater.DownloadingAndInstalling) {
+						if (root.sfkCheckingCompatibility) {
+							return qsTr("Checking SFK driver compatibility...")
+						} else if (Global.firmwareUpdate.state === FirmwareUpdater.DownloadingAndInstalling) {
 							if (progress.value) {
 								//: Firmware update progress. %1 = firmware version, %2 = current update progress
 								//% "Installing %1 %2%"
@@ -170,10 +320,10 @@ Page {
 						}
 					}
 
-					interactive: !Global.firmwareUpdate.busy
+					interactive: !Global.firmwareUpdate.busy && !root.sfkCheckingCompatibility
 					writeAccessLevel: VenusOS.User_AccessType_User
 					onClicked: {
-						Global.firmwareUpdate.installUpdate(VenusOS.Firmware_UpdateType_Online)
+						root.checkSfkCompatibility()
 					}
 
 					VeQuickItem {
